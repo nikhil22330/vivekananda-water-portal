@@ -1,0 +1,6 @@
+{
+  "name": "Swami Vivekanand Pani Vapar Sanstha",
+  "description": "स्वामी विवेकानंद पाणी वापर संस्था विहामंडवा/हिरडपुरी — Official Website & Online Water Demand Application Portal for farmers in Paithan, Chhatrapati Sambhajinagar, Maharashtra.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

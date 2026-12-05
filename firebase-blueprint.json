@@ -1,0 +1,414 @@
+{
+  "entities": {
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Authorized office staff administrator for Swami Vivekanand Pani Vapar Sanstha.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 254
+        },
+        "name": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "role": {
+          "type": "string",
+          "enum": ["admin", "staff"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "email", "name", "role", "createdAt"]
+    },
+    "WaterApplication": {
+      "title": "WaterApplication",
+      "description": "Official Marathi water-demand application submitted by a farmer. Sensitive Aadhaar and DOB are stored encrypted at rest.",
+      "type": "object",
+      "properties": {
+        "applicationNumber": {
+          "type": "string",
+          "minLength": 6,
+          "maxLength": 40,
+          "pattern": "^SVPVS-[0-9]{4}-[0-9A-Z]{4,12}$"
+        },
+        "salutation": {
+          "type": "string",
+          "enum": ["श्री.", "सौ.", "श्रीमती"]
+        },
+        "applicantName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "villageAddress": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 200
+        },
+        "mobile": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 15,
+          "pattern": "^[0-9]{10}$"
+        },
+        "memberNumber": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "distributionNumber": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "outletNumber": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "dobEncrypted": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 512
+        },
+        "aadhaarEncrypted": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 512
+        },
+        "aadhaarMasked": {
+          "type": "string",
+          "minLength": 12,
+          "maxLength": 20,
+          "pattern": "^XXXX-XXXX-[0-9]{4}$"
+        },
+        "applicationDate": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 20,
+          "pattern": "^[0-9]{2}/[0-9]{2}/[0-9]{4}$"
+        },
+        "fixedPrintedDate": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 20
+        },
+        "season": {
+          "type": "string",
+          "enum": ["खरीप", "रब्बी", "उन्हाळी"]
+        },
+        "seasonYear": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 30
+        },
+        "memberStatus": {
+          "type": "string",
+          "enum": ["असून", "नसून"]
+        },
+        "landRecords": {
+          "type": "array",
+          "description": "Bounded list (max 25 rows) of agriculture 12-column records."
+        },
+        "totalDemandArea": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "gatNumbersSummary": {
+          "type": "string",
+          "maxLength": 250
+        },
+        "applicantRemarks": {
+          "type": "string",
+          "maxLength": 400
+        },
+        "officeRemarks": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "status": {
+          "type": "string",
+          "enum": ["pending", "approved", "rejected"]
+        },
+        "consentAccepted": {
+          "type": "boolean"
+        },
+        "submittedIsoDate": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+          "maxLength": 10
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "applicationNumber",
+        "salutation",
+        "applicantName",
+        "villageAddress",
+        "mobile",
+        "memberNumber",
+        "distributionNumber",
+        "outletNumber",
+        "dobEncrypted",
+        "aadhaarEncrypted",
+        "aadhaarMasked",
+        "applicationDate",
+        "fixedPrintedDate",
+        "season",
+        "seasonYear",
+        "memberStatus",
+        "landRecords",
+        "totalDemandArea",
+        "gatNumbersSummary",
+        "applicantRemarks",
+        "officeRemarks",
+        "status",
+        "consentAccepted",
+        "submittedIsoDate",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ApplicationLandRecord": {
+      "title": "ApplicationLandRecord",
+      "description": "Normalized agriculture table row linked to a water demand application.",
+      "type": "object",
+      "properties": {
+        "applicationId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "serialNo": {
+          "type": "number"
+        },
+        "waterSource": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "gateNumber": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "surveyGatNumber": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "totalAreaHectare": {
+          "type": "string",
+          "maxLength": 20
+        },
+        "totalAreaAre": {
+          "type": "string",
+          "maxLength": 20
+        },
+        "possessionAreaHectare": {
+          "type": "string",
+          "maxLength": 20
+        },
+        "possessionAreaAre": {
+          "type": "string",
+          "maxLength": 20
+        },
+        "cropName": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "demandAreaHectare": {
+          "type": "string",
+          "maxLength": 20
+        },
+        "demandAreaAre": {
+          "type": "string",
+          "maxLength": 20
+        },
+        "remarks": {
+          "type": "string",
+          "maxLength": 160
+        }
+      },
+      "required": [
+        "applicationId",
+        "serialNo",
+        "waterSource",
+        "gateNumber",
+        "surveyGatNumber",
+        "totalAreaHectare",
+        "totalAreaAre",
+        "possessionAreaHectare",
+        "possessionAreaAre",
+        "cropName",
+        "demandAreaHectare",
+        "demandAreaAre",
+        "remarks"
+      ]
+    },
+    "ApplicationReceipt": {
+      "title": "ApplicationReceipt",
+      "description": "Automatically generated official receipt mapped from a submitted water demand application.",
+      "type": "object",
+      "properties": {
+        "applicationId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "applicationNumber": {
+          "type": "string",
+          "minLength": 6,
+          "maxLength": 40,
+          "pattern": "^SVPVS-[0-9]{4}-[0-9A-Z]{4,12}$"
+        },
+        "applicantName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 140
+        },
+        "distributionNumber": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "applicationDate": {
+          "type": "string",
+          "pattern": "^[0-9]{2}/[0-9]{2}/[0-9]{4}$",
+          "maxLength": 20
+        },
+        "season": {
+          "type": "string",
+          "enum": ["खरीप", "रब्बी", "उन्हाळी"]
+        },
+        "seasonYear": {
+          "type": "string",
+          "maxLength": 30
+        },
+        "demandArea": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "gatNumbers": {
+          "type": "string",
+          "maxLength": 250
+        },
+        "remarks": {
+          "type": "string",
+          "maxLength": 400
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "applicationId",
+        "applicationNumber",
+        "applicantName",
+        "distributionNumber",
+        "applicationDate",
+        "season",
+        "seasonYear",
+        "demandArea",
+        "gatNumbers",
+        "remarks",
+        "createdAt"
+      ]
+    },
+    "InstitutionSettings": {
+      "title": "InstitutionSettings",
+      "description": "Configurable institutional application defaults managed by authorized staff.",
+      "type": "object",
+      "properties": {
+        "fixedPrintedDate": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 20
+        },
+        "seasonYear": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 30
+        },
+        "defaultSeason": {
+          "type": "string",
+          "enum": ["खरीप", "रब्बी", "उन्हाळी"]
+        },
+        "distributionNumber": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "registrationLine": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 160
+        },
+        "whatsappNumber": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 15,
+          "pattern": "^[0-9]{10,15}$"
+        },
+        "applicationPrefix": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 12,
+          "pattern": "^[A-Z0-9]+$"
+        },
+        "retentionDays": {
+          "type": "number"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "fixedPrintedDate",
+        "seasonYear",
+        "defaultSeason",
+        "distributionNumber",
+        "registrationLine",
+        "whatsappNumber",
+        "applicationPrefix",
+        "retentionDays",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/admins/{adminId}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Authorized office staff administrator accounts."
+    },
+    "/applications/{applicationId}": {
+      "schema": { "$ref": "#/entities/WaterApplication" },
+      "description": "Farmer water-demand applications with encrypted PII at rest; readable/updatable only by verified Admins."
+    },
+    "/applications/{applicationId}/landRecords/{recordId}": {
+      "schema": { "$ref": "#/entities/ApplicationLandRecord" },
+      "description": "Normalized 12-column agriculture land records linked to parent application."
+    },
+    "/application_receipts/{receiptId}": {
+      "schema": { "$ref": "#/entities/ApplicationReceipt" },
+      "description": "Auto-generated official receipts linked atomically to each application."
+    },
+    "/institution_settings/{settingId}": {
+      "schema": { "$ref": "#/entities/InstitutionSettings" },
+      "description": "Publicly readable institutional defaults editable strictly by verified Admins."
+    }
+  }
+}

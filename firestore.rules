@@ -1,0 +1,294 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global Default-Deny Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Primitive Helpers ---
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedEmail() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isBootstrappedAdmin() {
+      return isVerifiedEmail() && request.auth.token.email == 'nikhilthote39@gmail.com';
+    }
+
+    function isAdmin() {
+      return isBootstrappedAdmin() || (
+        isVerifiedEmail() && exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    // --- Validation Blueprints ---
+    function isValidAdminUser(data) {
+      return data.keys().hasAll(['uid', 'email', 'name', 'role', 'createdAt'])
+        && data.keys().hasOnly(['uid', 'email', 'name', 'role', 'createdAt'])
+        && isValidId(data.uid)
+        && data.email is string && data.email.size() >= 5 && data.email.size() <= 254
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 120
+        && data.role in ['admin', 'staff']
+        && data.createdAt is timestamp;
+    }
+
+    function isValidLandRecordMap(rec) {
+      return rec is map
+        && rec.keys().hasAll([
+          'serialNo', 'waterSource', 'gateNumber', 'surveyGatNumber',
+          'totalAreaHectare', 'totalAreaAre', 'possessionAreaHectare',
+          'possessionAreaAre', 'cropName', 'demandAreaHectare', 'demandAreaAre', 'remarks'
+        ])
+        && rec.keys().hasOnly([
+          'serialNo', 'waterSource', 'gateNumber', 'surveyGatNumber',
+          'totalAreaHectare', 'totalAreaAre', 'possessionAreaHectare',
+          'possessionAreaAre', 'cropName', 'demandAreaHectare', 'demandAreaAre', 'remarks'
+        ])
+        && rec.serialNo is int && rec.serialNo >= 1 && rec.serialNo <= 50
+        && rec.waterSource is string && rec.waterSource.size() <= 120
+        && rec.gateNumber is string && rec.gateNumber.size() <= 40
+        && rec.surveyGatNumber is string && rec.surveyGatNumber.size() <= 80
+        && rec.totalAreaHectare is string && rec.totalAreaHectare.size() <= 20
+        && rec.totalAreaAre is string && rec.totalAreaAre.size() <= 20
+        && rec.possessionAreaHectare is string && rec.possessionAreaHectare.size() <= 20
+        && rec.possessionAreaAre is string && rec.possessionAreaAre.size() <= 20
+        && rec.cropName is string && rec.cropName.size() <= 80
+        && rec.demandAreaHectare is string && rec.demandAreaHectare.size() <= 20
+        && rec.demandAreaAre is string && rec.demandAreaAre.size() <= 20
+        && rec.remarks is string && rec.remarks.size() <= 160;
+    }
+
+    function isValidApplication(data) {
+      return data.keys().hasAll([
+        'applicationNumber', 'salutation', 'applicantName', 'villageAddress',
+        'mobile', 'memberNumber', 'distributionNumber', 'outletNumber',
+        'dobEncrypted', 'aadhaarEncrypted', 'aadhaarMasked', 'applicationDate',
+        'fixedPrintedDate', 'season', 'seasonYear', 'memberStatus',
+        'landRecords', 'totalDemandArea', 'gatNumbersSummary', 'applicantRemarks',
+        'officeRemarks', 'status', 'consentAccepted', 'submittedIsoDate',
+        'createdAt', 'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'applicationNumber', 'salutation', 'applicantName', 'villageAddress',
+        'mobile', 'memberNumber', 'distributionNumber', 'outletNumber',
+        'dobEncrypted', 'aadhaarEncrypted', 'aadhaarMasked', 'applicationDate',
+        'fixedPrintedDate', 'season', 'seasonYear', 'memberStatus',
+        'landRecords', 'totalDemandArea', 'gatNumbersSummary', 'applicantRemarks',
+        'officeRemarks', 'status', 'consentAccepted', 'submittedIsoDate',
+        'createdAt', 'updatedAt'
+      ])
+      && data.applicationNumber is string && data.applicationNumber.size() >= 6 && data.applicationNumber.size() <= 40
+      && data.applicationNumber.matches('^SVPVS-[0-9]{4}-[0-9A-Z]{4,12}$')
+      && data.salutation in ['श्री.', 'सौ.', 'श्रीमती']
+      && data.applicantName is string && data.applicantName.size() >= 2 && data.applicantName.size() <= 120
+      && data.villageAddress is string && data.villageAddress.size() >= 2 && data.villageAddress.size() <= 200
+      && data.mobile is string && data.mobile.size() == 10 && data.mobile.matches('^[0-9]{10}$')
+      && data.memberNumber is string && data.memberNumber.size() <= 40
+      && data.distributionNumber is string && data.distributionNumber.size() >= 1 && data.distributionNumber.size() <= 40
+      && data.outletNumber is string && data.outletNumber.size() <= 40
+      && data.dobEncrypted is string && data.dobEncrypted.size() >= 8 && data.dobEncrypted.size() <= 512
+      && data.aadhaarEncrypted is string && data.aadhaarEncrypted.size() >= 8 && data.aadhaarEncrypted.size() <= 512
+      && data.aadhaarMasked is string && data.aadhaarMasked.size() == 14 && data.aadhaarMasked.matches('^XXXX-XXXX-[0-9]{4}$')
+      && data.applicationDate is string && data.applicationDate.size() == 10 && data.applicationDate.matches('^[0-9]{2}/[0-9]{2}/[0-9]{4}$')
+      && data.fixedPrintedDate is string && data.fixedPrintedDate.size() >= 8 && data.fixedPrintedDate.size() <= 20
+      && data.season in ['खरीप', 'रब्बी', 'उन्हाळी']
+      && data.seasonYear is string && data.seasonYear.size() >= 4 && data.seasonYear.size() <= 30
+      && data.memberStatus in ['असून', 'नसून']
+      && data.landRecords is list && data.landRecords.size() >= 1 && data.landRecords.size() <= 25
+      && isValidLandRecordMap(data.landRecords[0])
+      && data.totalDemandArea is string && data.totalDemandArea.size() <= 80
+      && data.gatNumbersSummary is string && data.gatNumbersSummary.size() <= 250
+      && data.applicantRemarks is string && data.applicantRemarks.size() <= 400
+      && data.officeRemarks is string && data.officeRemarks.size() <= 500
+      && data.status in ['pending', 'approved', 'rejected']
+      && data.consentAccepted is bool && data.consentAccepted == true
+      && data.submittedIsoDate is string && data.submittedIsoDate.size() == 10 && data.submittedIsoDate.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    function isValidLandRecordDoc(data, applicationId) {
+      return data.keys().hasAll([
+        'applicationId', 'serialNo', 'waterSource', 'gateNumber', 'surveyGatNumber',
+        'totalAreaHectare', 'totalAreaAre', 'possessionAreaHectare',
+        'possessionAreaAre', 'cropName', 'demandAreaHectare', 'demandAreaAre', 'remarks'
+      ])
+      && data.keys().hasOnly([
+        'applicationId', 'serialNo', 'waterSource', 'gateNumber', 'surveyGatNumber',
+        'totalAreaHectare', 'totalAreaAre', 'possessionAreaHectare',
+        'possessionAreaAre', 'cropName', 'demandAreaHectare', 'demandAreaAre', 'remarks'
+      ])
+      && data.applicationId == applicationId
+      && data.serialNo is int && data.serialNo >= 1 && data.serialNo <= 50
+      && data.waterSource is string && data.waterSource.size() <= 120
+      && data.gateNumber is string && data.gateNumber.size() <= 40
+      && data.surveyGatNumber is string && data.surveyGatNumber.size() <= 80
+      && data.totalAreaHectare is string && data.totalAreaHectare.size() <= 20
+      && data.totalAreaAre is string && data.totalAreaAre.size() <= 20
+      && data.possessionAreaHectare is string && data.possessionAreaHectare.size() <= 20
+      && data.possessionAreaAre is string && data.possessionAreaAre.size() <= 20
+      && data.cropName is string && data.cropName.size() <= 80
+      && data.demandAreaHectare is string && data.demandAreaHectare.size() <= 20
+      && data.demandAreaAre is string && data.demandAreaAre.size() <= 20
+      && data.remarks is string && data.remarks.size() <= 160;
+    }
+
+    function isValidReceipt(data) {
+      return data.keys().hasAll([
+        'applicationId', 'applicationNumber', 'applicantName', 'distributionNumber',
+        'applicationDate', 'season', 'seasonYear', 'demandArea', 'gatNumbers',
+        'remarks', 'createdAt'
+      ])
+      && data.keys().hasOnly([
+        'applicationId', 'applicationNumber', 'applicantName', 'distributionNumber',
+        'applicationDate', 'season', 'seasonYear', 'demandArea', 'gatNumbers',
+        'remarks', 'createdAt'
+      ])
+      && isValidId(data.applicationId)
+      && data.applicationNumber is string && data.applicationNumber.size() >= 6 && data.applicationNumber.size() <= 40
+      && data.applicationNumber.matches('^SVPVS-[0-9]{4}-[0-9A-Z]{4,12}$')
+      && data.applicantName is string && data.applicantName.size() >= 2 && data.applicantName.size() <= 140
+      && data.distributionNumber is string && data.distributionNumber.size() <= 40
+      && data.applicationDate is string && data.applicationDate.size() == 10 && data.applicationDate.matches('^[0-9]{2}/[0-9]{2}/[0-9]{4}$')
+      && data.season in ['खरीप', 'रब्बी', 'उन्हाळी']
+      && data.seasonYear is string && data.seasonYear.size() >= 4 && data.seasonYear.size() <= 30
+      && data.demandArea is string && data.demandArea.size() <= 80
+      && data.gatNumbers is string && data.gatNumbers.size() <= 250
+      && data.remarks is string && data.remarks.size() <= 400
+      && data.createdAt is timestamp;
+    }
+
+    function isValidSettings(data) {
+      return data.keys().hasAll([
+        'fixedPrintedDate', 'seasonYear', 'defaultSeason', 'distributionNumber',
+        'registrationLine', 'whatsappNumber', 'applicationPrefix', 'retentionDays', 'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'fixedPrintedDate', 'seasonYear', 'defaultSeason', 'distributionNumber',
+        'registrationLine', 'whatsappNumber', 'applicationPrefix', 'retentionDays', 'updatedAt'
+      ])
+      && data.fixedPrintedDate is string && data.fixedPrintedDate.size() >= 8 && data.fixedPrintedDate.size() <= 20
+      && data.seasonYear is string && data.seasonYear.size() >= 4 && data.seasonYear.size() <= 30
+      && data.defaultSeason in ['खरीप', 'रब्बी', 'उन्हाळी']
+      && data.distributionNumber is string && data.distributionNumber.size() >= 1 && data.distributionNumber.size() <= 40
+      && data.registrationLine is string && data.registrationLine.size() >= 5 && data.registrationLine.size() <= 160
+      && data.whatsappNumber is string && data.whatsappNumber.size() >= 10 && data.whatsappNumber.size() <= 15
+      && data.whatsappNumber.matches('^[0-9]{10,15}$')
+      && data.applicationPrefix is string && data.applicationPrefix.size() >= 2 && data.applicationPrefix.size() <= 12
+      && data.applicationPrefix.matches('^[A-Z0-9]+$')
+      && data.retentionDays is int && data.retentionDays >= 30 && data.retentionDays <= 3650
+      && data.updatedAt is timestamp;
+    }
+
+    // --- Collection Rules ---
+
+    // 1. Admins: Strictly managed by verified admins; self-read allowed for own status check
+    match /admins/{adminId} {
+      allow get: if isSignedIn() && isValidId(adminId) && (request.auth.uid == adminId || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isAdmin() && isValidId(adminId)
+        && isValidAdminUser(incoming())
+        && incoming().uid == adminId
+        && incoming().createdAt == request.time;
+      allow update: if isAdmin() && isValidId(adminId)
+        && isValidAdminUser(incoming())
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().diff(existing()).affectedKeys().hasOnly(['name', 'role', 'email']);
+      allow delete: if isAdmin() && isValidId(adminId);
+    }
+
+    // 2. Applications: Public validated intake only; all reads/updates/deletes strictly Admin-only
+    match /applications/{applicationId} {
+      allow get: if isAdmin() && isValidId(applicationId);
+      allow list: if isAdmin();
+      allow create: if isValidId(applicationId)
+        && isValidApplication(incoming())
+        && incoming().status == 'pending'
+        && incoming().officeRemarks == ''
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isAdmin() && isValidId(applicationId)
+        && isValidApplication(incoming())
+        && incoming().applicationNumber == existing().applicationNumber
+        && incoming().createdAt == existing().createdAt
+        && incoming().consentAccepted == existing().consentAccepted
+        && incoming().submittedIsoDate == existing().submittedIsoDate
+        && incoming().aadhaarEncrypted == existing().aadhaarEncrypted
+        && incoming().dobEncrypted == existing().dobEncrypted
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'officeRemarks', 'updatedAt']);
+      allow delete: if isAdmin() && isValidId(applicationId);
+
+      // 3. Normalized Land Records subcollection linked atomically to parent application
+      match /landRecords/{recordId} {
+        allow get: if isAdmin() && isValidId(applicationId) && isValidId(recordId);
+        allow list: if isAdmin();
+        allow create: if isValidId(applicationId) && isValidId(recordId)
+          && isValidLandRecordDoc(incoming(), applicationId)
+          && existsAfter(/databases/$(database)/documents/applications/$(applicationId));
+        allow update: if false;
+        allow delete: if isAdmin() && isValidId(applicationId) && isValidId(recordId);
+      }
+    }
+
+    // 4. Application Receipts: Created atomically with parent application; read/managed by Admins only
+    match /application_receipts/{receiptId} {
+      allow get: if isAdmin() && isValidId(receiptId);
+      allow list: if isAdmin();
+      allow create: if isValidId(receiptId)
+        && isValidReceipt(incoming())
+        && incoming().remarks == ''
+        && incoming().createdAt == request.time
+        && existsAfter(/databases/$(database)/documents/applications/$(incoming().applicationId));
+      allow update: if isAdmin() && isValidId(receiptId)
+        && isValidReceipt(incoming())
+        && incoming().applicationId == existing().applicationId
+        && incoming().applicationNumber == existing().applicationNumber
+        && incoming().createdAt == existing().createdAt
+        && incoming().diff(existing()).affectedKeys().hasOnly(['remarks']);
+      allow delete: if isAdmin() && isValidId(receiptId);
+    }
+
+    // 5. Institution Settings: Public single-document config read; Admin-only write
+    match /institution_settings/{settingId} {
+      allow get: if isValidId(settingId) && settingId == 'default';
+      allow list: if isAdmin();
+      allow create: if isAdmin() && isValidId(settingId) && settingId == 'default'
+        && isValidSettings(incoming())
+        && incoming().updatedAt == request.time;
+      allow update: if isAdmin() && isValidId(settingId) && settingId == 'default'
+        && isValidSettings(incoming())
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'fixedPrintedDate', 'seasonYear', 'defaultSeason', 'distributionNumber',
+          'registrationLine', 'whatsappNumber', 'applicationPrefix', 'retentionDays', 'updatedAt'
+        ]);
+      allow delete: if false;
+    }
+
+    // Connection probe doc (read-only non-PII check)
+    match /test/{docId} {
+      allow get: if docId == 'connection';
+      allow write: if false;
+    }
+  }
+}

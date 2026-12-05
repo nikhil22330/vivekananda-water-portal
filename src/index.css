@@ -1,0 +1,127 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --sv-green-primary: #07552B;
+    --sv-green-dark: #063D22;
+    --sv-green-secondary: #238B45;
+    --sv-green-light: #EAF5E5;
+    --sv-cream: #FAF8EF;
+    --sv-white: #FFFFFF;
+    --sv-text: #202820;
+    --sv-app-red: #E02020;
+  }
+
+  html {
+    font-family: 'Noto Sans Devanagari', 'Mukta', system-ui, -apple-system, sans-serif;
+    scroll-behavior: smooth;
+    color: var(--sv-text);
+    background-color: var(--sv-cream);
+  }
+
+  body {
+    overflow-x: hidden;
+  }
+}
+
+@keyframes heroSlowZoom {
+  0% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.07);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes gentleWave {
+  0%, 100% {
+    transform: translateX(0);
+  }
+  50% {
+    transform: translateX(-18px);
+  }
+}
+
+.animate-hero-zoom {
+  animation: heroSlowZoom 26s ease-in-out infinite;
+  will-change: transform;
+}
+
+.animate-fade-in-up {
+  animation: fadeInUp 0.65s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-wave-gentle {
+  animation: gentleWave 12s ease-in-out infinite;
+  will-change: transform;
+}
+
+/* Official A4 Marathi Document Typography & Print Support */
+.official-red-doc {
+  font-family: 'Noto Sans Devanagari', 'Mukta', sans-serif;
+  color: #E02020;
+  background-color: #FFFFFF;
+}
+
+.official-red-table {
+  border-collapse: collapse;
+  width: 100%;
+  border: 1.5px solid #E02020;
+}
+
+.official-red-table th,
+.official-red-table td {
+  border: 1px solid #E02020;
+  padding: 2px 3px;
+  vertical-align: middle;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .animate-hero-zoom,
+  .animate-fade-in-up,
+  .animate-wave-gentle,
+  .animate-ping {
+    animation: none !important;
+    transform: none !important;
+  }
+}
+
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 8mm;
+  }
+  body * {
+    visibility: hidden;
+  }
+  .print-area,
+  .print-area * {
+    visibility: visible;
+  }
+  .print-area {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    box-shadow: none !important;
+    border: none !important;
+    padding: 0 !important;
+  }
+}
